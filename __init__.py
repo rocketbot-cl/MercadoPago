@@ -27,7 +27,7 @@ Para instalar librerias se debe ingresar por terminal a la carpeta "libs"
 import datetime
 import os
 import sys
-
+import requests
 
 base_path = tmp_global_obj["basepath"]
 cur_path = base_path + 'modules' + os.sep + \
@@ -39,13 +39,36 @@ import mercadopago
 
 module = GetParams("module")
 
-global items, sdk, testkey, payments_id
+global items, sdk, testkey, payments_id,timeout
 items = []
 
+DEFAULT_CONNECT_TIMEOUT = 30  # segundos para establecer la conexión
+DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
+
+
+def to_seconds(value, default):
+    try:
+        value = float(value)
+        return value if value > 0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+def request(method, url, timeout, **kwargs):
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect to Mercado Pago within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"Mercado Pago did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as e:
+        raise Exception(f"Connection error with Mercado Pago: {e}")
+      
 if module == "login":
     try:
         testkey = GetParams("testkey")
         sdk = mercadopago.SDK(testkey)
+        timeout = (DEFAULT_CONNECT_TIMEOUT,to_seconds(GetParams("timeout"), DEFAULT_READ_TIMEOUT))
 
     except Exception as e:
         print("\x1B[" + "31;40mError\x1B[" + "0m")
@@ -129,7 +152,7 @@ if module == "get_invoice":
             'Authorization': auth,
         }
         url = 'https://api.mercadopago.com/v1/payments/' + id
-        response = requests.get(url, headers=headers)
+        response = request("get", url, timeout=timeout, headers=headers)
         resp = response.json()
         SetVar(var, resp)
 
@@ -157,7 +180,7 @@ if module == "search_payments":
             'Authorization': auth,
         }
         url = "https://api.mercadopago.com/v1/payments/search?sort=" + sort + "&criteria=" + criteria + "&external_reference=" + id
-        response = requests.get(url, headers=headers)
+        response = request("get", url, timeout=timeout, headers=headers)
         res = response.json()
 
         payments_id = [result["id"] for result in res["results"]]
