@@ -69,24 +69,24 @@
           {
             "type": "input",
             "placeholder": {
-              "en": "30",
-              "es": "30",
-              "pr": "30"
+                "es": "30",
+                "en": "30",
+                "pr": "30"
             },
             "title": {
-              "en": "Connection timeout (sec):",
-              "es": "Tiempo para conectar (seg):",
-              "pr": "Tempo para conectar (seg):"
+                "es": "Timeout opcional (segundos)",
+                "en": "Optional timeout (seconds)",
+                "pr": "Timeout opcional (segundos)"
             },
             "description": {
-              "en": "Maximum seconds to establish a connection with Mercado Pago. Default is 30.",
-              "es": "Segundos máximos para establecer la conexión con Mercado Pago. Por defecto 30.",
-              "pr": "Segundos máximos para estabelecer a conexão com o Mercado Pago. Padrão: 30."
+                "es": "Tiempo máximo para establecer la conexión con Mercado Pago, en segundos. Por defecto: 30 segundos.",
+                "en": "Maximum time to establish a connection with Mercado Pago, in seconds. Default: 30 seconds.",
+                "pr": "Tempo máximo para estabelecer uma conexão com o Mercado Pago, em segundos. Padrão: 30 segundos."
             },
             "id": "timeout",
-            "css": "col-md-4",
+            "css": "col-md-6",
             "required": false
-              }
+        }   
         ]
       },
       "video_youtube": "",
@@ -279,11 +279,11 @@
             "help": {
               "en": "Name of the variable where the result will be stored. It must not contain curly braces {}.",
               "es": "Nombre de la variable donde almacenará el resultado. No debe tener llaves {}.",
-              "pr" : "Nome da variável onde o resultado será armazenado. Não deve conter chaves {}.",
+              "pr" : "Nome da variável onde o resultado será armazenado. Não deve conter chaves {}."
+            },
             "id": "var",
             "css": "col-lg-6"
           }
-        }
         ]
       },
       "video_youtube": "",

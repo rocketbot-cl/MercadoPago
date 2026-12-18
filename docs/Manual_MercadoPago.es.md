@@ -24,7 +24,7 @@ Ingrese el token de acceso
 |Parámetros|Descripción|ejemplo|
 | --- | --- | --- |
 |Token de Acceso|| |
-|Tiempo para conectar (seg)|Segundos máximos para establecer la conexión con Mercado Pago. Por defecto 30.|30|
+|Timeout opcional (segundos)|Tiempo máximo para establecer la conexión con Mercado Pago, en segundos. Por defecto 30 segundos.|30|
 
 ### Buscar pagos
   

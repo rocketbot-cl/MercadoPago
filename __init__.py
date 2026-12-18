@@ -29,9 +29,10 @@ import os
 import sys
 import requests
 
+
 base_path = tmp_global_obj["basepath"]
 cur_path = base_path + 'modules' + os.sep + \
-           'mercadopago' + os.sep + 'libs' + os.sep
+          'mercadopago' + os.sep + 'libs' + os.sep
 if cur_path not in sys.path:
     sys.path.append(cur_path)
 
@@ -47,13 +48,22 @@ DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
 
 
 def to_seconds(value, default):
+    import math
+
+    if isinstance(value, str):
+        value = value.strip()
+    if value in (None, ""):
+        return float(default)
+
+    message = "The timeout must be a finite number greater than 0, expressed in seconds."
     try:
         value = float(value)
-        return value if value > 0 else default
-    except (TypeError, ValueError):
-        return default
-
-
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(message)
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(message)
+    return value
+  
 def request(method, url, timeout, **kwargs):
     try:
         return requests.request(method, url, timeout=timeout, **kwargs)
@@ -67,9 +77,20 @@ def request(method, url, timeout, **kwargs):
 if module == "login":
     try:
         testkey = GetParams("testkey")
-        sdk = mercadopago.SDK(testkey)
-        timeout = (DEFAULT_CONNECT_TIMEOUT,to_seconds(GetParams("timeout"), DEFAULT_READ_TIMEOUT))
-
+        timeout_seconds= to_seconds(GetParams("timeout"), DEFAULT_READ_TIMEOUT)
+        
+        
+        # Direct Requests calls use a (connect, read) timeout pair.
+        timeout = (DEFAULT_CONNECT_TIMEOUT, timeout_seconds)
+        
+    
+        # The SDK receives one float; Requests applies it to both phases.
+        request_options = mercadopago.config.RequestOptions(
+            connection_timeout=timeout_seconds
+        )
+        
+        sdk = mercadopago.SDK(testkey, request_options=request_options)
+        
     except Exception as e:
         print("\x1B[" + "31;40mError\x1B[" + "0m")
         PrintException()
