@@ -27,11 +27,12 @@ Para instalar librerias se debe ingresar por terminal a la carpeta "libs"
 import datetime
 import os
 import sys
+import requests
 
 
 base_path = tmp_global_obj["basepath"]
 cur_path = base_path + 'modules' + os.sep + \
-           'mercadopago' + os.sep + 'libs' + os.sep
+          'mercadopago' + os.sep + 'libs' + os.sep
 if cur_path not in sys.path:
     sys.path.append(cur_path)
 
@@ -39,14 +40,57 @@ import mercadopago
 
 module = GetParams("module")
 
-global items, sdk, testkey, payments_id
+global items, sdk, testkey, payments_id,timeout
 items = []
 
+DEFAULT_CONNECT_TIMEOUT = 30  # segundos para establecer la conexión
+DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
+
+
+def to_seconds(value, default):
+    import math
+
+    if isinstance(value, str):
+        value = value.strip()
+    if value in (None, ""):
+        return float(default)
+
+    message = "The timeout must be a finite number greater than 0, expressed in seconds."
+    try:
+        value = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(message)
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(message)
+    return value
+  
+def request(method, url, timeout, **kwargs):
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect to Mercado Pago within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"Mercado Pago did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as e:
+        raise Exception(f"Connection error with Mercado Pago: {e}")
+      
 if module == "login":
     try:
         testkey = GetParams("testkey")
-        sdk = mercadopago.SDK(testkey)
-
+        timeout_seconds= to_seconds(GetParams("timeout"), DEFAULT_READ_TIMEOUT)
+        
+        
+        # Direct Requests calls use a (connect, read) timeout pair.
+        timeout = (DEFAULT_CONNECT_TIMEOUT, timeout_seconds)
+        
+    
+        # The SDK receives one float; Requests applies it to both phases.
+        request_options = mercadopago.config.RequestOptions(
+            connection_timeout=timeout_seconds
+        )
+        
+        sdk = mercadopago.SDK(testkey, request_options=request_options)
+        
     except Exception as e:
         print("\x1B[" + "31;40mError\x1B[" + "0m")
         PrintException()
@@ -129,7 +173,7 @@ if module == "get_invoice":
             'Authorization': auth,
         }
         url = 'https://api.mercadopago.com/v1/payments/' + id
-        response = requests.get(url, headers=headers)
+        response = request("get", url, timeout=timeout, headers=headers)
         resp = response.json()
         SetVar(var, resp)
 
@@ -157,7 +201,7 @@ if module == "search_payments":
             'Authorization': auth,
         }
         url = "https://api.mercadopago.com/v1/payments/search?sort=" + sort + "&criteria=" + criteria + "&external_reference=" + id
-        response = requests.get(url, headers=headers)
+        response = request("get", url, timeout=timeout, headers=headers)
         res = response.json()
 
         payments_id = [result["id"] for result in res["results"]]
