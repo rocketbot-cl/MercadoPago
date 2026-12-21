@@ -24,7 +24,7 @@ Input the access token
 |Parameters|Description|example|
 | --- | --- | --- |
 |Access Token|| |
-|Optional timeout (seconds)|Maximum time to establish a connection with Mercado Pago, in seconds. Default 30 seconds.|30|
+|Optional timeout (seconds)|Timeout for requests to Mercado Pago, in seconds. Default 60 seconds.|60|
 
 ### Search Payments
   

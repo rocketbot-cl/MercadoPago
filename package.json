@@ -69,9 +69,9 @@
           {
             "type": "input",
             "placeholder": {
-                "es": "30",
-                "en": "30",
-                "pr": "30"
+                "es": "60",
+                "en": "60",
+                "pr": "60"
             },
             "title": {
                 "es": "Timeout opcional (segundos)",
@@ -79,9 +79,9 @@
                 "pr": "Timeout opcional (segundos)"
             },
             "description": {
-                "es": "Tiempo máximo para establecer la conexión con Mercado Pago, en segundos. Por defecto: 30 segundos.",
-                "en": "Maximum time to establish a connection with Mercado Pago, in seconds. Default: 30 seconds.",
-                "pr": "Tempo máximo para estabelecer uma conexão com o Mercado Pago, em segundos. Padrão: 30 segundos."
+                "es": "Tiempo de espera para las solicitudes a Mercado Pago, en segundos. Por defecto: 60 segundos.",
+                "en": "Timeout for requests to Mercado Pago, in seconds. Default: 60 seconds.",
+                "pr": "Tempo de espera para as solicitações ao Mercado Pago, em segundos. Padrão: 60 segundos."
             },
             "id": "timeout",
             "css": "col-md-6",
